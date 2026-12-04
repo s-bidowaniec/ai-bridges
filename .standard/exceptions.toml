@@ -1,0 +1,29 @@
+schema_version = "repo-standard-exceptions/1"
+
+[[exceptions]]
+id = "A1-monorepo-ci"
+rules = ["STD-001.drift"]
+paths = [".github/workflows/ci.yml"]
+rationale = "The managed workflow assumes a single root Cargo workspace and cannot run the existing Synapse E2EE test."
+adr = "docs/adr/0001-repo-standard-adoption.md"
+issue = "Stage A2 in ADR 0001"
+owner = "s-bidowaniec"
+approval = "Pending review of the Stage A1 pull request"
+start = 2026-12-04
+expiry = 2027-03-01
+compensating_check = "The quality gate runs just check, including both Rust workspaces, the Python adapters, and Synapse E2EE."
+removal_criteria = "Use the managed workflow with equivalent coverage and required Synapse E2EE."
+
+[[exceptions]]
+id = "A1-separate-cargo-workspaces"
+rules = ["STD-010.missing-file"]
+paths = ["Cargo.toml"]
+rationale = "Two independently built and locked Rust workspaces already exist. Consolidation needs separate validation of deployment entry points."
+adr = "docs/adr/0001-repo-standard-adoption.md"
+issue = "Stage A2 in ADR 0001"
+owner = "s-bidowaniec"
+approval = "Pending review of the Stage A1 pull request"
+start = 2026-12-04
+expiry = 2027-03-01
+compensating_check = "just fmt-check and just test run Cargo against both manifests."
+removal_criteria = "Provide a supported root Cargo workspace or adopt a standard that supports separate workspace manifests."

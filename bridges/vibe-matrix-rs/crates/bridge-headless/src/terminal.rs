@@ -230,7 +230,12 @@ pub async fn open_window(name: &str) -> Result<bool> {
     ) {
         let mut cmd = Command::new(systemd_run);
         cmd.env_clear();
-        for key in ["HOME", "USER", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"] {
+        for key in [
+            "HOME",
+            "USER",
+            "XDG_RUNTIME_DIR",
+            "DBUS_SESSION_BUS_ADDRESS",
+        ] {
             if let Some(value) = std::env::var_os(key) {
                 cmd.env(key, value);
             }
@@ -635,8 +640,12 @@ mod tests {
             stderr: err.as_bytes().to_vec(),
         };
         assert!(missing_session(&out("no current target\n")));
-        assert!(missing_session(&out("can't find session: vibe-matrix-rs-a\n")));
-        assert!(missing_session(&out("no server running on /tmp/tmux-1000/default\n")));
+        assert!(missing_session(&out(
+            "can't find session: vibe-matrix-rs-a\n"
+        )));
+        assert!(missing_session(&out(
+            "no server running on /tmp/tmux-1000/default\n"
+        )));
         assert!(!missing_session(&out("permission denied\n")));
     }
 

@@ -1,0 +1,202 @@
+{
+  "findings": [
+    {
+      "fingerprint": "363da47f66ec2f49",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable ACTIVE_TERMINAL_FILE is outside the registered prefix"
+    },
+    {
+      "fingerprint": "76ba3beddd86ed5a",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable AGENT_FILE is outside the registered prefix"
+    },
+    {
+      "fingerprint": "bcebaaf9c8fa95c4",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable AGY_CMD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "a98dbee105a4fab5",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable CLAUDE_CMD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "2a1d3847ae23dfcc",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable CODEX_CMD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "81f11fa40ff585ac",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable DBUS_SESSION_BUS_ADDRESS is outside the registered prefix"
+    },
+    {
+      "fingerprint": "54769f43154d0bd9",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable DISPLAY is outside the registered prefix"
+    },
+    {
+      "fingerprint": "6bc1b6c25d7fd154",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable INBOUND_MAX_PER_MIN is outside the registered prefix"
+    },
+    {
+      "fingerprint": "4457a43a2bde80a3",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_ADMIN_PASSWORD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "2d170aab39f7a997",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_ADMIN_TOKEN is outside the registered prefix"
+    },
+    {
+      "fingerprint": "8445c638a4803001",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_ADMIN_USER is outside the registered prefix"
+    },
+    {
+      "fingerprint": "7eca3ba37121a53a",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_ALLOWED_USERS is outside the registered prefix"
+    },
+    {
+      "fingerprint": "f4a46ee91e4cbf35",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_BOT_TOKEN is outside the registered prefix"
+    },
+    {
+      "fingerprint": "9b84f8a92a27ca77",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_BOT_USER_ID is outside the registered prefix"
+    },
+    {
+      "fingerprint": "4ca70e143568a699",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MATRIX_HOMESERVER is outside the registered prefix"
+    },
+    {
+      "fingerprint": "85ac37ad23aa9e56",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MAX_PENDING_MEDIA is outside the registered prefix"
+    },
+    {
+      "fingerprint": "17a476de06f89b3f",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MAX_SEEN_EVENTS is outside the registered prefix"
+    },
+    {
+      "fingerprint": "8dfc80034297732d",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable MISTRAL_API_KEY is outside the registered prefix"
+    },
+    {
+      "fingerprint": "972e54cd8cb973d8",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable STATE_DIR is outside the registered prefix"
+    },
+    {
+      "fingerprint": "07af1efa7e67dbf2",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable STATE_FILE is outside the registered prefix"
+    },
+    {
+      "fingerprint": "d46f118aff656f1a",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable STT_MODEL is outside the registered prefix"
+    },
+    {
+      "fingerprint": "e3f7a1d8ad491077",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable SYNC_TIMEOUT_MS is outside the registered prefix"
+    },
+    {
+      "fingerprint": "1e18399b79e3e177",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable TERMINAL_CMD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "9994ee3cdd13a510",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable TMUX_PREFIX is outside the registered prefix"
+    },
+    {
+      "fingerprint": "fe2aae88499840bd",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable TMUX_SESSION is outside the registered prefix"
+    },
+    {
+      "fingerprint": "ece618432143cb6e",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable TMUX_TMPDIR is outside the registered prefix"
+    },
+    {
+      "fingerprint": "e8a17fc857dc2682",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable UPLOADS_DIR is outside the registered prefix"
+    },
+    {
+      "fingerprint": "e333fe058a42fef4",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable VIBE_CMD is outside the registered prefix"
+    },
+    {
+      "fingerprint": "a6c03663a1f406c4",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable VIBE_ROOM_ID is outside the registered prefix"
+    },
+    {
+      "fingerprint": "2bce26d560dd8e13",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable VIBE_WORKDIR is outside the registered prefix"
+    },
+    {
+      "fingerprint": "96cf974bd0b6d974",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable VOICE_DIR is outside the registered prefix"
+    },
+    {
+      "fingerprint": "0b2c2738a707ea97",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable VOICE_INPUT_MODE is outside the registered prefix"
+    },
+    {
+      "fingerprint": "9114393e860f7262",
+      "rule": "STD-050.env-name",
+      "path": "(sources)",
+      "message": "environment variable WAYLAND_DISPLAY is outside the registered prefix"
+    }
+  ]
+}

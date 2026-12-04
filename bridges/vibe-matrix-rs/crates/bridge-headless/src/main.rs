@@ -69,9 +69,14 @@ fn parse_command(body: &str) -> Result<Option<BridgeCommand<'_>>> {
         Some("/down") => BridgeCommand::Key("Down"),
         Some("/tab") => BridgeCommand::Key("Tab"),
         Some("/ctrlc") => BridgeCommand::Key("C-c"),
-        Some(cmd) if cmd.len() == 2 && cmd.starts_with('/') && cmd.as_bytes()[1].is_ascii_digit() => {
+        Some(cmd)
+            if cmd.len() == 2 && cmd.starts_with('/') && cmd.as_bytes()[1].is_ascii_digit() =>
+        {
             let n = (cmd.as_bytes()[1] - b'0') as usize;
-            anyhow::ensure!((1..=9).contains(&n), "numer opcji musi być w zakresie /1–/9");
+            anyhow::ensure!(
+                (1..=9).contains(&n),
+                "numer opcji musi być w zakresie /1–/9"
+            );
             BridgeCommand::Pick(n)
         }
         Some("/agent") => BridgeCommand::Agent(parts.next().context("użycie: /agent <agent>")?),
@@ -222,7 +227,9 @@ impl Workspace {
                 if terminal::open_window(&name).await? {
                     format!("Otwarto okno terminala dla `{name}`.")
                 } else {
-                    format!("Brak sesji graficznej lub TERMINAL_CMD wyłączony — `{name}` działa w tle.")
+                    format!(
+                        "Brak sesji graficznej lub TERMINAL_CMD wyłączony — `{name}` działa w tle."
+                    )
                 }
             }
             BridgeCommand::Detach => {

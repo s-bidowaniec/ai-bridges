@@ -1,0 +1,27 @@
+# ai-bridges
+
+> Matrix bridges and the OctoMesh agent collaboration server.
+
+- [Repository overview](README.md)
+- [Contributor instructions](AGENTS.md)
+- [Documentation index](docs/index.md)
+
+## Standards and decisions
+
+- [Platform contract](docs/PLATFORM_CONTRACT.md)
+- [Namespace registry](docs/NAMESPACES.md)
+- [Coding style](docs/coding-style.md)
+- [Definition of ready](docs/definition-of-ready.md)
+- [GitHub governance](docs/github-governance.md)
+- [Test-driven development](docs/tdd.md)
+- [Work claims](docs/claims.md)
+- [ADR index](docs/adr/README.md)
+- [ADR template](docs/adr/0000-template.md)
+- [Staged adoption](docs/adr/0001-repo-standard-adoption.md)
+
+## Product history
+
+- [Rust bridge roadmap](docs/ROADMAP-RUST.md)
+- [MVP review](docs/REVIEW-vibe-matrix-rs-MVP-c98a34db.md)
+- [OctoMesh P1 and P2 reviews](docs/REVIEW-vibe-matrix-rs-octomesh-P1-P2.md)
+- [OctoMesh P3 review](docs/REVIEW-vibe-matrix-rs-octomesh-P3-summary.md)

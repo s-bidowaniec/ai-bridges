@@ -1,4 +1,4 @@
-name: CI
+name: ci
 
 on:
   push:
@@ -8,72 +8,38 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  rust-vibe-matrix-rs:
-    name: Rust bridge (bridges/vibe-matrix-rs)
+  quality:
+    name: quality / gate
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: bridges/vibe-matrix-rs
+    timeout-minutes: 45
+    env:
+      UV_PYTHON: "3.11"
+      CARGO_BUILD_JOBS: "4"
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0 action revision
         with:
+          toolchain: stable
           components: rustfmt, clippy
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-      - name: Lint bridge code
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
-      - name: Run Rust unit tests
-        run: cargo test --locked --workspace
-      - name: Install disposable Matrix homeserver
+      - name: Install pinned uv
+        run: bash .standard/install-uv .standard/toolchain.toml
+      - name: Install gitleaks
         run: |
-          python -m venv "$RUNNER_TEMP/bridge-synapse"
-          "$RUNNER_TEMP/bridge-synapse/bin/python" -m pip install matrix-synapse==1.165.0
-      - name: Verify E2EE on Synapse
-        run: bash tools/test-synapse-e2ee.sh "$RUNNER_TEMP/bridge-synapse/bin/python"
-
-  rust-octomesh-cli:
-    name: Rust octomesh-cli (tools/octomesh-cli)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: tools/octomesh-cli
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt
-      - name: Check formatting
-        run: cargo fmt --all -- --check
-      - name: Run Rust unit & integration tests
-        env:
-          PYTHONPATH: ${{ github.workspace }}/tools/octomesh-cli/adapters
-        run: cargo test --workspace
-
-  python-adapters:
-    name: Python adapters (ruff, pytest)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: tools/octomesh-cli/adapters
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v3
-        with:
-          python-version: "3.11"
-      - name: Install dependencies
-        run: uv sync --dev
-      - name: Lint with ruff
-        run: uv run ruff check .
-      - name: Run pytest
-        run: uv run pytest -v
+          set -euo pipefail
+          v=8.21.2
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" "https://github.com/gitleaks/gitleaks/releases/download/v$v/gitleaks_${v}_linux_x64.tar.gz"
+          echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Run repository quality gate
+        run: uvx --no-config --from rust-just==1.43.1 just check

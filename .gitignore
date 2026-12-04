@@ -39,3 +39,13 @@ target/
 # octomesh runtime/local config (może zawierać sekrety env)
 octomesh.toml
 .octomesh/
+
+# Repository checks
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+/data/
+/out/
+/runs/
