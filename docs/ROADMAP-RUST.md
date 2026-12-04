@@ -64,7 +64,7 @@ Binary release: ~15–25 MB.
 - [ ] Kolejka: `tokio::sync::mpsc::channel(16)` — backpressure
 
 ### Faza 3 — hardening (1–2 tyg.)
-- [ ] **Landlock**: FS tylko `/home/vibebridge/work` + `.vibe/logs`, sieć tylko `matrix.owl-post.eu` + `api.mistral.ai`
+- [ ] **Landlock**: FS tylko `~vibebridge/work` + `.vibe/logs`, sieć tylko `matrix.owl-post.eu` + `api.mistral.ai`
 - [ ] **Seccomp** (opcjonalnie): blokada `ptrace`, `mount`
 - [ ] Token tylko w nagłówku `Authorization: Bearer` (nigdy w URL)
 - [ ] Subprocess: `process_group(0)`, `stdin(null)`, rlimit (nofile, nproc, as)

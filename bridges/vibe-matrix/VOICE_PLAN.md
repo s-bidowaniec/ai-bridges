@@ -1,8 +1,8 @@
 # Plan wdrożenia obsługi wiadomości głosowych w moście Matrix ↔ Vibe (`VOICE_PLAN.md`)
 
 **Data analizy:** 2026-11-21  
-**Zakres:** Analiza techniczna i plan wdrożenia dwukierunkowego głosu (`m.audio` / Matrix voice message) w `/home/vibebridge/bridge/bridge.py` (obecnie `vibe 3.1.3`, headless `vibe --yolo -p`).  
-**Środowisko docelowe:** VPS Linux x86_64 (Ubuntu 24.04 Noble), 6 vCPU, 11 GiB RAM (9 GiB wolne, 0 B swap), brak GPU, brak karty dźwiękowej (`/dev/snd` zawiera wyłącznie `seq` i `timer`). Usługa `vibe-bridge.service` działa jako użytkownik `vibebridge` z `/usr/bin/python3` (Python 3.12.3, `matrix-nio` + `aiohttp`), `ProtectSystem=strict`, `ReadWritePaths=/home/vibebridge`.
+**Zakres:** Analiza techniczna i plan wdrożenia dwukierunkowego głosu (`m.audio` / Matrix voice message) w `~vibebridge/bridge/bridge.py` (obecnie `vibe 3.1.3`, headless `vibe --yolo -p`).
+**Środowisko docelowe:** VPS Linux x86_64 (Ubuntu 24.04 Noble), 6 vCPU, 11 GiB RAM (9 GiB wolne, 0 B swap), brak GPU, brak karty dźwiękowej (`/dev/snd` zawiera wyłącznie `seq` i `timer`). Usługa `vibe-bridge.service` działa jako użytkownik `vibebridge` z `/usr/bin/python3` (Python 3.12.3, `matrix-nio` + `aiohttp`), `ProtectSystem=strict`, `ReadWritePaths=~vibebridge`.
 
 ---
 
@@ -33,14 +33,14 @@ W zainstalowanym pakiecie (Python 3.14, `vibe 3.1.3` + `mistralai` SDK) istniej�
 | `mistralai/client/speech.py` | `Speech.complete` / `complete_async` | **REST TTS**: `POST /v1/audio/speech` (`model`, `input`, `voice_id`, `response_format="opus"`). |
 | `mistralai/client/voices.py` | `Voices` | `GET /v1/audio/voices` — lista dostępnych presetów i własnych głosów. |
 
-**Kluczowy wniosek:** Sam `vibe` nie przyjmie audio w trybie `-p`, ale **Mistral API** (do którego mostek **już ma `MISTRAL_API_KEY`** w `/home/vibebridge/bridge/env`) udostępnia kompletne, oficjalne REST API zarówno do STT (`/v1/audio/transcriptions`), jak i TTS (`/v1/audio/speech` z natywnym wyjściem `opus`) z pełnym wsparciem języka polskiego.
+**Kluczowy wniosek:** Sam `vibe` nie przyjmie audio w trybie `-p`, ale **Mistral API** (do którego mostek **już ma `MISTRAL_API_KEY`** w `~vibebridge/bridge/env`) udostępnia kompletne, oficjalne REST API zarówno do STT (`/v1/audio/transcriptions`), jak i TTS (`/v1/audio/speech` z natywnym wyjściem `opus`) z pełnym wsparciem języka polskiego.
 
 ---
 
 ## 2. Odbieranie i wysyłanie wiadomości głosowych w Matrix (Element)
 
 ### 2.1. Odbieranie (`Matrix → mostek`)
-Większość infrastruktury **już działa w `/home/vibebridge/bridge/bridge.py`**:
+Większość infrastruktury **już działa w `~vibebridge/bridge/bridge.py`**:
 - Callback `handle_attachment` jest już zarejestrowany na `RoomMessageAudio` (w `ATTACHMENT_EVENTS`).
 - `download_media(mxc_url)` już korzysta z wymaganego przez nowoczesny Synapse (Matrix 1.11) autoryzowanego endpointu:
   `GET https://matrix.owl-post.eu/_matrix/client/v1/media/download/{server_name}/{media_id}`
@@ -85,7 +85,7 @@ Aby Element (Web, Desktop, Element X / Mobile) wyświetlił wiadomość jako **i
 Przepływ danych:
 ```text
 Element (voice note m.audio + msc3245.voice)
-  └─▶ bridge.py: download_media (Media v1) → /home/vibebridge/work/uploads/<evt>.ogg
+  └─▶ bridge.py: download_media (Media v1) → ~vibebridge/work/uploads/<evt>.ogg
         └─▶ STT (Mistral Voxtral API lub lokalny faster-whisper) → transkrypcja (tekst)
               ├─▶ (opcjonalnie) krótki m.notice z transkrypcją: "🎤 <tekst>"
               └─▶ queue → vibe_worker: vibe --yolo [-c] -p "<transkrypcja>"
@@ -141,7 +141,7 @@ Jednoznacznie **Opcja (a) — headless `bridge.py` + modułowy pipeline STT/TTS*
    - **TTS:**
      - **Opcja 1 (API, spójna z Mistralem):** Mistral API `POST /v1/audio/speech` (`voxtral-mini-tts-latest`, `response_format="opus"`) — przetestować jakość polskiego głosu przed zatwierdzeniem; **lub**
      - **Opcja 2 (lokalny, darmowy, 100% stabilny na PL):** **`piper-tts`** (`pl_PL-gosia-medium`, instalacja w venv dla `vibebridge`) + `ffmpeg` (WAV → Ogg/Opus).
-   - **Architektura z interfejsem `STTProvider` / `TTSProvider`** pozwoli przełączać backend zmienną w `/home/vibebridge/bridge/env` (np. `VOICE_STT_BACKEND=mistral|faster_whisper`, `VOICE_TTS_BACKEND=mistral|piper|edge`) bez zmian w logice mostka.
+   - **Architektura z interfejsem `STTProvider` / `TTSProvider`** pozwoli przełączać backend zmienną w `~vibebridge/bridge/env` (np. `VOICE_STT_BACKEND=mistral|faster_whisper`, `VOICE_TTS_BACKEND=mistral|piper|edge`) bez zmian w logice mostka.
 
 ---
 
@@ -149,7 +149,7 @@ Jednoznacznie **Opcja (a) — headless `bridge.py` + modułowy pipeline STT/TTS*
 
 1. **Rozmiary audio i formaty:**
    - Notatka głosowa Ogg/Opus (24–32 kbps) ma zaledwie ~180–240 KB/min, więc limit `MAX_MEDIA_BYTES = 50 MiB` jest bezpieczny. Jednak użytkownik może wysłać duży WAV/FLAC lub bardzo długie nagranie — warto dodać osobny limit dla głosu (np. `VOICE_MAX_AUDIO_BYTES = 15 MiB` i limit czasu nagrania np. 10 min przed wysłaniem do STT).
-   - Pliki w `/home/vibebridge/work/uploads/` i tymczasowe pliki TTS rosną na dysku — przyda się okresowe czyszczenie tymczasowych plików TTS po wysłaniu.
+   - Pliki w `~vibebridge/work/uploads/` i tymczasowe pliki TTS rosną na dysku — przyda się okresowe czyszczenie tymczasowych plików TTS po wysłaniu.
 2. **Limity czasu i blokowanie kolejki:**
    - Obecnie `bridge.py` ma jednego workera (`vibe_worker`) z `VIBE_TIMEOUT_SEC = 600`. Dodanie STT (2–10 s) i TTS (1–5 s) wydłuża czas jednej tury.
    - Timeout dla zapytań STT/TTS należy ustawić osobno (np. 60 s) z czytelnym komunikatem błędu i fallbackiem do samej odpowiedzi tekstowej (jeśli TTS zawiedzie, użytkownik i tak powinien dostać tekst z `vibe`!).
@@ -158,14 +158,14 @@ Jednoznacznie **Opcja (a) — headless `bridge.py` + modułowy pipeline STT/TTS*
    - TTS kosztuje ok. **$13 / 1M znaków**. Jeśli `vibe` zwróci 15 000 znaków logów lub kodu i wszystko trafi do TTS, jedno wywołanie kosztowałoby ~$0.20 i wygenerowałoby 15-minutowe nagranie nie do słuchania.
    - **Konieczne zabezpieczenie:** zawsze przycinać lub streszczać odpowiedź przed TTS (np. limit `VOICE_TTS_MAX_CHARS = 1500` znaków, usuwanie bloków kodu ```` ```...``` ```` i URL-i, albo krótki call do lekkiego modelu `mistral-small` w stylu `vibe/app_server/_narration.py` generujący 2–5 zdań podsumowania do odsłuchu, podczas gdy pełny tekst + kod idzie jako `m.notice`).
 4. **Jakość i UX:**
-   - Czytanie na głos surowego Markdownu (`**`, `` ` ``, tabel, diffów, długich ścieżek `/home/vibebridge/...`) brzmi źle — niezbędny jest prosty sanityzer tekstu dla TTS („wersja mówiona”) + równoległa wysyłka pełnej odpowiedzi tekstowej (`m.notice`), chyba że odpowiedź jest bardzo krótka.
+   - Czytanie na głos surowego Markdownu (`**`, `` ` ``, tabel, diffów, długich ścieżek `~vibebridge/...`) brzmi źle — niezbędny jest prosty sanityzer tekstu dla TTS („wersja mówiona”) + równoległa wysyłka pełnej odpowiedzi tekstowej (`m.notice`), chyba że odpowiedź jest bardzo krótka.
    - Jeśli użytkownik wyśle zwykłą wiadomość tekstową, bot **nie powinien** domyślnie spamować głosem — odpowiedź głosowa powinna uruchamiać się albo automatycznie w odpowiedzi na `m.audio` (tryb `VOICE_REPLY_MODE=on_voice`), albo na jawne żądanie (np. prefiks `/voice` lub przełącznik `always`).
    - Lokalny `faster-whisper` potrafi „halucynować” napisy na nagraniach zawierających samą ciszę — warto użyć `vad_filter=True` lub odrzucać nagrania krótsze niż ~0.5 s / o zerowym poziomie sygnału.
    - `edge-tts` nie ma SLA (nieoficjalny endpoint Microsoftu), więc nie powinien być jedynym backendem produkcyjnym bez fallbacku.
 5. **Uprawnienia i środowisko `systemd`:**
-   - W `vibe-bridge.service` ustawione jest `ProtectSystem=strict` i `ReadWritePaths=/home/vibebridge` — wszelkie modele lokalne (Piper `.onnx`, cache Whispera) i pliki tymczasowe muszą lądować wewnątrz `/home/vibebridge/` (albo `/tmp`, bo `PrivateTmp=yes`).
+   - W `vibe-bridge.service` ustawione jest `ProtectSystem=strict` i `ReadWritePaths=~vibebridge` — wszelkie modele lokalne (Piper `.onnx`, cache Whispera) i pliki tymczasowe muszą lądować wewnątrz `~vibebridge/` (albo `/tmp`, bo `PrivateTmp=yes`).
    - Globalny `ffmpeg` musi być zainstalowany przez `apt` (w `/usr/bin/ffmpeg`), bo wersja w `/root/.hermes/` jest niedostępna dla użytkownika `vibebridge`.
-   - Jeśli używamy `piper-tts` / `faster-whisper`, lepiej utworzyć dedykowany venv (np. `/home/vibebridge/bridge/.venv`) zamiast zaśmiecać systemowy `/usr/bin/python3` na Ubuntu 24.04 (PEP 668).
+   - Jeśli używamy `piper-tts` / `faster-whisper`, lepiej utworzyć dedykowany venv (np. `~vibebridge/bridge/.venv`) zamiast zaśmiecać systemowy `/usr/bin/python3` na Ubuntu 24.04 (PEP 668).
 
 ---
 
@@ -173,10 +173,10 @@ Jednoznacznie **Opcja (a) — headless `bridge.py` + modułowy pipeline STT/TTS*
 
 1. **Przygotowanie zależności systemowych (root):**
    - Zainstalować `ffmpeg` (daje `ffmpeg` i `ffprobe` w `/usr/bin/`): `apt update && apt install -y ffmpeg`.
-   - *(Opcjonalnie dla wariantu lokalnego TTS/STT)*: utworzyć `/home/vibebridge/bridge/.venv` (właściciel `vibebridge:vibebridge`) z `matrix-nio`, `aiohttp` oraz `piper-tts` (i pobrać model `pl_PL-gosia-medium.onnx` + `.json` do `/home/vibebridge/bridge/models/piper/`).
+   - *(Opcjonalnie dla wariantu lokalnego TTS/STT)*: utworzyć `~vibebridge/bridge/.venv` (właściciel `vibebridge:vibebridge`) z `matrix-nio`, `aiohttp` oraz `piper-tts` (i pobrać model `pl_PL-gosia-medium.onnx` + `.json` do `~vibebridge/bridge/models/piper/`).
    - Zweryfikować działającym `MISTRAL_API_KEY` dostępność `/v1/audio/transcriptions` i `/v1/audio/speech` (oraz listę głosów z `/v1/audio/voices`, szczególnie dla języka polskiego).
 
-2. **Wydzielenie modułu `/home/vibebridge/bridge/voice_io.py`:**
+2. **Wydzielenie modułu `~vibebridge/bridge/voice_io.py`:**
    - Funkcja `is_voice_message(event) -> bool`: sprawdza `isinstance(event, RoomMessageAudio)` oraz obecność `"org.matrix.msc3245.voice"` (z opcją obsługi dowolnego `RoomMessageAudio`).
    - Abstrakcja `transcribe_audio(path: Path) -> str`:
      - Domyślnie: async HTTP `POST https://api.mistral.ai/v1/audio/transcriptions` przez `aiohttp` (model `voxtral-mini-latest`, multipart `file` + opcjonalnie `language`), timeout 60 s.
@@ -186,15 +186,15 @@ Jednoznacznie **Opcja (a) — headless `bridge.py` + modułowy pipeline STT/TTS*
      - Backend `mistral` (`POST /v1/audio/speech`, `model="voxtral-mini-tts-latest"`, `response_format="opus"` → remux/normalizacja do `audio/ogg` libopus przez `ffmpeg`) **lub** backend `piper` (WAV → `ffmpeg -c:a libopus -b:a 32k -ac 1`).
    - Funkcja `analyze_audio_ogg(path: Path) -> Tuple[int, List[int]]`: przez `ffprobe` pobiera `duration` (ms), a przez `ffmpeg` (dekodowanie do surowego PCM `s16le` mono 8 kHz na stdout) wylicza 64-elementową tablicę `waveform` w skali `0..1024`.
 
-3. **Rozszerzenie `/home/vibebridge/bridge/bridge.py`:**
+3. **Rozszerzenie `~vibebridge/bridge/bridge.py`:**
    - Dodać `send_voice(path: Path, body: str = "Voice message")`: wywołuje `analyze_audio_ogg()`, `upload_media(path, mime="audio/ogg")`, a następnie `room_send(..., "m.room.message", {msgtype: "m.audio", url, info, "org.matrix.msc1767.audio", "org.matrix.msc3245.voice": {}})`.
    - Rozszerzyć elementy kolejki z `(prompt, event_id)` na strukturę np. `(prompt, event_id, want_voice: bool)`.
    - W `handle_attachment()`: dla wiadomości głosowych (`RoomMessageAudio` z `msc3245.voice`) po pobraniu pliku uruchomić `transcribe_audio()`, opcjonalnie wysłać krótki `m.notice` z rozpoznaną transkrypcją (`🎤 ...`) i wrzucić do kolejki `(transcript, event_id, want_voice=True)`.
    - W `vibe_worker()` / `send_output()`: po uzyskaniu odpowiedzi od `vibe`, wysłać normalnie tekst + obrazy/wideo, a gdy `want_voice=True` (lub `VOICE_REPLY_MODE=always`), wygenerować `reply.ogg` przez `prepare_spoken_text()` + `synthesize_speech()` i wysłać `send_voice()` (z fallbackiem: błąd TTS loguje ostrzeżenie, nie psuje odpowiedzi tekstowej), po czym usunąć plik tymczasowy.
-   - *(Opcjonalnie)* dodać obsługę komend czatowych w `on_event` (np. `!voice on/off/auto`) oraz konfigurację zmiennymi środowiskowymi w `/home/vibebridge/bridge/env`: `VOICE_ENABLED`, `VOICE_STT_BACKEND`, `VOICE_TTS_BACKEND`, `VOICE_TTS_VOICE`, `VOICE_REPLY_MODE`, `VOICE_TTS_MAX_CHARS`.
+   - *(Opcjonalnie)* dodać obsługę komend czatowych w `on_event` (np. `!voice on/off/auto`) oraz konfigurację zmiennymi środowiskowymi w `~vibebridge/bridge/env`: `VOICE_ENABLED`, `VOICE_STT_BACKEND`, `VOICE_TTS_BACKEND`, `VOICE_TTS_VOICE`, `VOICE_REPLY_MODE`, `VOICE_TTS_MAX_CHARS`.
 
 4. **Testy i wdrożenie:**
-   - Napisać test jednostkowy/integracyjny (analogicznie do `/home/vibebridge/bridge/test_attach.py`): synteza krótkiego tekstu po polsku → sprawdzenie nagłówka Ogg/Opus, `duration > 0`, `len(waveform) == 64` → transkrypcja wygenerowanego pliku (round-trip TTS → STT) → test wysyłki `m.audio` z `msc3245.voice` do pokoju Matrix.
+   - Napisać test jednostkowy/integracyjny (analogicznie do `~vibebridge/bridge/test_attach.py`): synteza krótkiego tekstu po polsku → sprawdzenie nagłówka Ogg/Opus, `duration > 0`, `len(waveform) == 64` → transkrypcja wygenerowanego pliku (round-trip TTS → STT) → test wysyłki `m.audio` z `msc3245.voice` do pokoju Matrix.
    - Zweryfikować renderowanie bańki głosowej i odtwarzanie w Element (Desktop/Web i Mobile).
    - Zrestartować `systemctl restart vibe-bridge` i sprawdzić logi (`journalctl -u vibe-bridge -f`).
 

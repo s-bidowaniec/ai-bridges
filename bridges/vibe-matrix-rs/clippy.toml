@@ -1,0 +1,7 @@
+# The locked Matrix SDK requires Rust 1.96. Keep the standard lint thresholds.
+msrv = "1.96"
+cognitive-complexity-threshold = 10
+too-many-arguments-threshold = 6
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-print-in-tests = true
