@@ -1,5 +1,5 @@
 schema_version = "repo-standard-config/1"
-standard_version = "1.0.0rc17"
+standard_version = "1.0.0rc18"
 profile = "mixed"
 forge = "github"
 review_policy = "model-record"
@@ -11,6 +11,7 @@ visibility = "public"
 license_profile = "GPL-3.0-only"
 env_prefix = "AI_BRIDGES"
 agents_max_lines = 120
+mcp_prefix = ""
 
 [checks]
 required = []

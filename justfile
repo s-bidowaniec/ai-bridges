@@ -30,27 +30,27 @@ secrets:
 
 fmt-check:
     uv run --locked ruff format --check tests/contract {{adapters}}
-    cargo +stable fmt --manifest-path {{bridge}} --all -- --check
-    cargo +stable fmt --manifest-path {{octomesh}} --all -- --check
+    cargo fmt --manifest-path {{bridge}} --all -- --check
+    cargo fmt --manifest-path {{octomesh}} --all -- --check
 
 lint:
     uv run --locked ruff check tests/contract {{adapters}}
-    cd bridges/vibe-matrix-rs && cargo +stable clippy --locked --workspace --all-targets -- -D warnings
+    cd bridges/vibe-matrix-rs && cargo clippy --locked --workspace --all-targets -- -D warnings
 
 typecheck:
     uv run --locked mypy
 
 audit-octomesh:
-    cargo +stable deny --manifest-path {{octomesh}} --locked check
+    cargo deny --manifest-path {{octomesh}} --locked check
 
 test:
     uv run --locked pytest
     uv run --project {{adapters}} --locked pytest -v {{adapters}}/tests
-    cargo +stable test --manifest-path {{bridge}} --locked --workspace
-    PATH="$PWD/{{adapters}}/.venv/bin:$PATH" cargo +stable test --manifest-path {{octomesh}} --locked --workspace
+    cargo test --manifest-path {{bridge}} --locked --workspace
+    PATH="$PWD/{{adapters}}/.venv/bin:$PATH" cargo test --manifest-path {{octomesh}} --locked --workspace
 
 synapse:
-    RUSTUP_TOOLCHAIN=stable uv run --no-project --python 3.12 --with matrix-synapse==1.165.0 bash bridges/vibe-matrix-rs/tools/test-synapse-e2ee.sh python3
+    uv run --no-project --python 3.12 --with matrix-synapse==1.165.0 bash bridges/vibe-matrix-rs/tools/test-synapse-e2ee.sh python3
 
 [positional-arguments]
 standard-update VERSION *answers:

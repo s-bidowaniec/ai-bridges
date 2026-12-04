@@ -53,13 +53,15 @@ on PATH. Run `just audit-octomesh` for the Cargo dependency checks alone.
 
 ## Stage A2b
 
-Resolve the root workspace requirement without breaking existing Cargo entry
-points. The rc17 reusable Rust workflow installs Rust 1.88 without a toolchain
-input, and the Matrix SDK requires Rust 1.96. The reusable audit also needs a
-cargo-deny release that reads the current RustSec database. Resolve those
-template constraints before replacing the CI drift exception with a managed
-workflow that retains Synapse E2EE and both Rust workspaces' coverage. Enable
-managed pre-commit hooks once their Cargo check can run at the root.
+rc18 supplies Rust 1.96.0 and cargo-deny 0.20.2. Both workspaces declare
+Rust 1.96 through their Cargo manifests, and Clippy reads those declarations.
+The repository-owned quality workflow uses the rc18 cargo-deny pin for its
+OctoMesh audit.
+
+The managed workflow still expects a root Cargo workspace. Retain the CI drift
+and missing-root-manifest exceptions until a cutover can preserve the existing
+Cargo entry points, both workspaces' coverage, and the Synapse E2EE check.
+Enable managed pre-commit hooks once their Cargo check can run at the root.
 Replace OctoMesh's chrono dependency with a maintained alternative that can
 read existing blackboard timestamps and preserve the serialized timestamp
 format, then remove the chrono advisory allowance.
