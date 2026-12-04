@@ -27,10 +27,8 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@5445741acf05630efa19e221cc588ebe0842b13d # 1.88.0 action revision
-        with:
-          toolchain: stable
-          components: rustfmt, clippy
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - name: Install pinned uv
         run: bash .standard/install-uv .standard/toolchain.toml
       - name: Install gitleaks
