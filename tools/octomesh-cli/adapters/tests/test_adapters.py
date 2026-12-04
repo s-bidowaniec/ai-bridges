@@ -1,3 +1,5 @@
+"""Verify adapter responses and the runner's standard I/O contract."""
+
 from __future__ import annotations
 
 import json
@@ -11,7 +13,7 @@ from octomesh_adapters.runner import dispatch
 ADAPTERS_ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_mock_adapter_ok_and_readonly_context():
+def test_mock_adapter_ok_and_readonly_context() -> None:
     resp = dispatch(
         {
             "adapter": "mock",
@@ -30,7 +32,7 @@ def test_mock_adapter_ok_and_readonly_context():
     assert resp.latency_ms is not None
 
 
-def test_mock_adapter_rate_limit_detection():
+def test_mock_adapter_rate_limit_detection() -> None:
     resp = dispatch(
         {
             "adapter": "mock",
@@ -45,14 +47,14 @@ def test_mock_adapter_rate_limit_detection():
     assert "429" in resp.error_message
 
 
-def test_classify_cli_failure_patterns():
+def test_classify_cli_failure_patterns() -> None:
     assert classify_cli_failure(1, "Error: HTTP 429 Too Many Requests") == ErrorCode.RATE_LIMITED
     assert classify_cli_failure(1, "APIError: insufficient_quota") == ErrorCode.RATE_LIMITED
     assert classify_cli_failure(1, "401 Unauthorized: invalid api key") == ErrorCode.AUTH_ERROR
     assert classify_cli_failure(2, "Segmentation fault") == ErrorCode.EXEC_ERROR
 
 
-def test_runner_stdio_json_contract():
+def test_runner_stdio_json_contract() -> None:
     payload = json.dumps(
         {
             "adapter": "mock",
@@ -61,7 +63,8 @@ def test_runner_stdio_json_contract():
             "prompt": "Hello via stdin",
         }
     )
-    proc = subprocess.run(
+    # Invoke the runner with this test's interpreter and send the payload via stdin.
+    proc = subprocess.run(  # noqa: S603
         [sys.executable, "-m", "octomesh_adapters.runner"],
         cwd=ADAPTERS_ROOT,
         input=payload,

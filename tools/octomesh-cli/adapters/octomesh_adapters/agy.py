@@ -1,3 +1,5 @@
+"""Run requests with the Antigravity CLI."""
+
 from __future__ import annotations
 
 import os
@@ -25,9 +27,11 @@ class AgyAdapter(BaseAdapter):
     name = "agy"
 
     def execute(self, req: AdapterRequest) -> AdapterResponse:
+        """Run Antigravity and return its output or the classified failure."""
         binary = req.command or "agy"
+        # On Python 3.11, os.path.isfile handles inaccessible paths as missing.
         if shutil.which(binary) is None and not (
-            os.path.isfile(binary) and os.access(binary, os.X_OK)
+            os.path.isfile(binary) and os.access(binary, os.X_OK)  # noqa: PTH113
         ):
             return AdapterResponse(
                 status=ErrorCode.CLI_NOT_FOUND,
@@ -48,7 +52,8 @@ class AgyAdapter(BaseAdapter):
         merged_env = {**os.environ, **req.env}
 
         try:
-            proc = subprocess.run(
+            # The configured CLI receives the prompt as an argument without shell expansion.
+            proc = subprocess.run(  # noqa: S603
                 cmd,
                 cwd=req.cwd,
                 env=merged_env,

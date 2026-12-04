@@ -19,7 +19,7 @@ Standard: **repo-standard/1.0.0rc17**, runtime contract **platform-contract/1** 
 | Task | Command |
 | --- | --- |
 | Set up | `just setup` |
-| Stage A1 quality gate | `just check` |
+| Quality gate | `just check` (includes `just audit-octomesh`, which uses cargo-deny 0.20.2) |
 | Tests only | `just test` |
 | Check formatting | `just fmt` |
 | Standard configuration contract | `just contract` |

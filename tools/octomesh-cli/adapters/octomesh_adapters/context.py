@@ -1,3 +1,5 @@
+"""Build peer prompts with optional repository context."""
+
 from __future__ import annotations
 
 import subprocess
@@ -33,6 +35,7 @@ def gather_git_context(cwd: str | Path, max_chars: int = MAX_DIFF_CHARS) -> str:
 
 
 def build_effective_prompt(prompt: str, cwd: str | Path, include_diff: bool, readonly: bool) -> str:
+    """Add the requested read-only instructions and Git context to a prompt."""
     parts: list[str] = []
     if readonly:
         parts.append(
@@ -49,7 +52,8 @@ def build_effective_prompt(prompt: str, cwd: str | Path, include_diff: bool, rea
 
 def _run_git(cmd: list[str], cwd: Path) -> str:
     try:
-        proc = subprocess.run(
+        # All callers pass fixed Git commands and supply the directory separately.
+        proc = subprocess.run(  # noqa: S603
             cmd,
             cwd=cwd,
             capture_output=True,

@@ -32,7 +32,11 @@ target-version = "py311"
 python_version = "3.11"
 strict = true
 warn_unreachable = true
-files = ["tests/contract"]
+files = [
+    "tests/contract",
+    "tools/octomesh-cli/adapters/octomesh_adapters",
+    "tools/octomesh-cli/adapters/tests",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/contract"]

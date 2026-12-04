@@ -1,9 +1,4 @@
-"""Trwała sesja tmux dla peera — agent żyje w tmuxie między wywołaniami `octo ask`.
-
-Wzorzec jak w vibe-matrix-rs v5: `new-session -d`, `send-keys -l <tekst>` + Enter,
-`capture-pane -p -S -<history>`, odpowiedź = suffix po poprzednim capture
-(stabilność = 3 identyczne próbki pod rząd).
-"""
+"""Manage a peer's persistent tmux session and poll its output for changes."""
 
 from __future__ import annotations
 
@@ -18,12 +13,13 @@ STARTUP_WAIT_SECS = 3.0
 
 
 class TmuxError(Exception):
-    pass
+    """A tmux command failed to start, timed out, or exited unsuccessfully."""
 
 
 def _run(args: list[str], timeout: float = 30.0) -> str:
     try:
-        proc = subprocess.run(
+        # Session commands are passed as tmux arguments without a shell.
+        proc = subprocess.run(  # noqa: S603
             args,
             capture_output=True,
             text=True,
@@ -40,6 +36,8 @@ def _run(args: list[str], timeout: float = 30.0) -> str:
 
 
 class TmuxSession:
+    """Run commands against a named tmux session."""
+
     def __init__(
         self,
         name: str,
@@ -54,7 +52,8 @@ class TmuxSession:
         return [self.tmux_bin, *args]
 
     def exists(self) -> bool:
-        proc = subprocess.run(
+        """Return whether the named session currently exists."""
+        proc = subprocess.run(  # noqa: S603
             self._cmd("has-session", "-t", self.name),
             capture_output=True,
             timeout=10,
@@ -63,7 +62,7 @@ class TmuxSession:
         return proc.returncode == 0
 
     def create(self, cwd: str, launch_cmd: str, env: dict[str, str] | None = None) -> None:
-        """Tworzy sesję detached z komendą startową agenta (np. `vibe --yolo`)."""
+        """Start the configured peer command in a detached session."""
         if self.exists():
             return
         args = [
@@ -81,7 +80,8 @@ class TmuxSession:
         ]
         run_env = {**os.environ, **(env or {})}
         try:
-            proc = subprocess.run(
+            # tmux receives the configured peer launch command as one argument.
+            proc = subprocess.run(  # noqa: S603
                 self._cmd(*args),
                 capture_output=True,
                 text=True,
@@ -96,19 +96,22 @@ class TmuxSession:
         time.sleep(STARTUP_WAIT_SECS)
 
     def ensure(self, cwd: str, launch_cmd: str, env: dict[str, str] | None = None) -> None:
+        """Start a session if the named session does not exist."""
         if not self.exists():
             self.create(cwd, launch_cmd, env)
 
     def send(self, text: str) -> None:
-        """Wysyła tekst literalnie + Enter (jedno wywołanie = jedna wiadomość)."""
+        """Send literal text followed by Enter."""
         _run(self._cmd("send-keys", "-t", self.name, "-l", text))
         _run(self._cmd("send-keys", "-t", self.name, "Enter"))
 
     def capture(self) -> str:
+        """Read the visible pane and the configured number of history lines."""
         return _run(self._cmd("capture-pane", "-p", "-t", self.name, "-S", f"-{self.history}"))
 
     def kill(self) -> None:
-        subprocess.run(
+        """Request termination of the named session."""
+        subprocess.run(  # noqa: S603
             self._cmd("kill-session", "-t", self.name),
             capture_output=True,
             timeout=10,
@@ -121,8 +124,8 @@ class TmuxSession:
         timeout_secs: float,
         poll_secs: float | None = None,
         stable_needed: int | None = None,
-    ) -> str:
-        """Polluje capture aż treść się ustabilizuje (albo timeout). Zwraca finalny capture."""
+    ) -> str | None:
+        """Return the latest capture on stability or timeout, or None on session loss."""
         poll_secs = poll_secs if poll_secs is not None else DEFAULT_POLL_SECS
         stable_needed = stable_needed if stable_needed is not None else DEFAULT_STABLE_SAMPLES
         last = prev
@@ -131,7 +134,7 @@ class TmuxSession:
         while True:
             time.sleep(poll_secs)
             if not self.exists():
-                break  # sesja padła (agent się wyłączył)
+                return None
             cur = self.capture()
             if cur == last:
                 stable += 1
@@ -145,7 +148,7 @@ class TmuxSession:
 
 
 def extract_new_output(prev: str, cur: str, max_lines: int = 80) -> str:
-    """Nowa część ekranu = suffix po poprzednim capture; przy scrollu fallback do ostatnich linii."""
+    """Return text added since the previous capture, or the tail after a scroll."""
     if cur.startswith(prev):
         return cur[len(prev) :].strip()
     lines = cur.splitlines()

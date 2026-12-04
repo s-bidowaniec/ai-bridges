@@ -1,3 +1,5 @@
+"""Simulate peer responses for offline tests."""
+
 from __future__ import annotations
 
 from .base import AdapterRequest, AdapterResponse, BaseAdapter, ErrorCode
@@ -10,6 +12,7 @@ class MockAdapter(BaseAdapter):
     name = "mock"
 
     def execute(self, req: AdapterRequest) -> AdapterResponse:
+        """Return the deterministic success or failure requested by the test."""
         lower_prompt = req.prompt.lower()
         flags = set(req.extra_args)
 
