@@ -197,6 +197,24 @@
       "rule": "STD-050.env-name",
       "path": "(sources)",
       "message": "environment variable WAYLAND_DISPLAY is outside the registered prefix"
+    },
+    {
+      "fingerprint": "644d8714641cf8b1",
+      "rule": "STD-050.mcp-name",
+      "path": "(sources)",
+      "message": "MCP tool name mesh_ask is outside the registered prefixes"
+    },
+    {
+      "fingerprint": "b9dd393d13314db6",
+      "rule": "STD-050.mcp-name",
+      "path": "(sources)",
+      "message": "MCP tool name mesh_handoff is outside the registered prefixes"
+    },
+    {
+      "fingerprint": "0efd44f730a66d9f",
+      "rule": "STD-050.mcp-name",
+      "path": "(sources)",
+      "message": "MCP tool name mesh_status is outside the registered prefixes"
     }
   ]
 }

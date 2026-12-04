@@ -15,7 +15,10 @@ def test_repo_standard_config_declares_the_rendered_profile() -> None:
     config = tomllib.loads((ROOT / ".repo-standard.toml").read_text(encoding="utf-8"))
     assert config["schema_version"] == "repo-standard-config/1"
     assert config["profile"] == "mixed"
-    assert config["env_prefix"] == "OCTOMESH"
+    assert config["env_prefix"] == "AI_BRIDGES"
+    assert config["capabilities"] == ["mcp"]
+    assert config.get("mcp_prefix", "") == ""
+    assert config["license_profile"] == "GPL-3.0-only"
 
 
 @pytest.mark.contract

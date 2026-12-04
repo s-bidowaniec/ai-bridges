@@ -13,13 +13,29 @@ check, adapter lint and tests, and the disposable Synapse E2EE test. The root
 Python project locks tooling and checks the standard configuration. It does
 not replace the adapter distribution.
 
-Use the existing OctoMesh allocation (`mesh_` and `OCTOMESH_`). The
-conformance baseline records individual legacy environment names. They include
-deployment configuration, third-party credentials, and session variables.
-Their existing spellings are part of the production configuration contract.
-The repository remains GPL-3.0-only. Copier's rc17 license choices do not
-include that identifier, so its rendering answer uses the GPL option and the
-repository-owned metadata records the actual license.
+### Namespace ownership
+
+The rc17 registry assigns `mesh_` and `OCTOMESH_` to the standalone
+`octomesh-cli` repository. ai-bridges declares `AI_BRIDGES` for future
+bridge-owned environment variables and makes no MCP prefix claim. The bundled
+OctoMesh server still serves `mesh_status`, `mesh_ask`, and `mesh_handoff`,
+so the repository keeps the MCP capability. The conformance baseline records
+those three legacy tool names individually to preserve existing clients.
+
+The bridge reads existing deployment, credential, and session variables,
+which the baseline records individually. The shipped code neither defines nor
+reads any `OCTOMESH_*` environment variable. `OCTOMESH_PROTOCOL` is an HTML
+comment marker used by the bundled CLI. Existing environment names keep their
+current spellings.
+
+### License metadata deviation
+
+The authoritative repository license remains `GPL-3.0-only` in
+`.repo-standard.toml`, with the existing GPL v3 text in `LICENSE`.
+Copier rc17 does not offer `GPL-3.0-only`, so `.copier-answers.yml` records
+`license_profile: GPL-3.0-or-later` for template rendering. Preserve the
+repository-owned value and `LICENSE` across template updates. Align the
+Copier answer once the template supports `GPL-3.0-only`.
 
 ## Stage A2
 
@@ -32,4 +48,6 @@ graph, including dependency audits, packaging, strict Python diagnostics across
 the product code, and shell checks. Resolve new diagnostics or apply the
 standard's per-finding Python ratchet for existing debt. Coordinate compatible
 prefix migrations with bridge deployments and retire legacy environment
-findings when their corresponding names drop out of the scan.
+findings when their corresponding names drop out of the scan. Coordinate any
+retirement of the bundled server with its clients before removing the three
+legacy MCP findings.

@@ -41,7 +41,7 @@ If `just` is not installed, use `uvx --from rust-just just <recipe>`.
 ## Data
 
 - Real data (client projects, measurements, production outputs) never goes into git, issues, PRs or logs.
-- Real data location is configured through `OCTOMESH_DATA_DIR`; ask the owner for access. Never print or commit its contents.
+- Ask the owner for access to real data. Never print or commit its contents.
 - Tests use small synthetic fixtures created in a temporary directory. `tools/check_no_data.py` enforces this.
 - Files in external formats are read and written with their required encoding, named explicitly ([coding-style](docs/coding-style.md#files-and-encodings)).
 

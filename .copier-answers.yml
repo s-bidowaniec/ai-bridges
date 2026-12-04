@@ -5,10 +5,10 @@ adopt_existing: true
 capabilities:
 - mcp
 description: Bridges between AI agents, messaging services and command-line tools.
-env_prefix: OCTOMESH
+env_prefix: AI_BRIDGES
 forge: github
 license_profile: GPL-3.0-or-later
-mcp_prefix: mesh_
+mcp_prefix: ''
 owner: s-bidowaniec
 profile: mixed
 project_slug: ai-bridges
