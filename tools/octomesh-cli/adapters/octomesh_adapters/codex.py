@@ -1,3 +1,5 @@
+"""Run requests with the Codex CLI."""
+
 from __future__ import annotations
 
 import os
@@ -20,6 +22,7 @@ class CodexAdapter(BaseAdapter):
     name = "codex"
 
     def execute(self, req: AdapterRequest) -> AdapterResponse:
+        """Run Codex and return its output or the classified failure."""
         binary = req.command or "codex"
         if shutil.which(binary) is None:
             return AdapterResponse(
@@ -43,7 +46,8 @@ class CodexAdapter(BaseAdapter):
         merged_env = {**os.environ, **req.env}
 
         try:
-            proc = subprocess.run(
+            # The configured CLI receives the prompt as an argument without shell expansion.
+            proc = subprocess.run(  # noqa: S603
                 cmd,
                 cwd=req.cwd,
                 env=merged_env,

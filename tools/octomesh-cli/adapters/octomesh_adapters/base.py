@@ -1,12 +1,17 @@
+"""Define the adapter request, response, and failure codes."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
 
 class ErrorCode(str, Enum):
+    """Status codes returned by every adapter."""
+
     OK = "OK"
     RATE_LIMITED = "RATE_LIMITED"
     TIMEOUT = "TIMEOUT"
@@ -17,6 +22,8 @@ class ErrorCode(str, Enum):
 
 @dataclass(slots=True)
 class AdapterRequest:
+    """Parameters for one peer request, with the time limit in seconds."""
+
     adapter: str
     peer: str
     command: str
@@ -27,14 +34,15 @@ class AdapterRequest:
     extra_args: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)
     cwd: str = "."
-    # Tryb pracy peera: "oneshot" (subprocess `-p` per zadanie) lub "tmux" (trwała sesja).
+    # A peer can use one subprocess per request or a persistent tmux session.
     mode: str = "oneshot"
     session_prefix: str = "octo"
     launch_args: list[str] = field(default_factory=list)
     tmux_bin: str = "tmux"
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> AdapterRequest:
+    def from_dict(cls, data: Mapping[str, Any]) -> AdapterRequest:
+        """Read a decoded request, applying defaults for omitted fields."""
         return cls(
             adapter=str(data.get("adapter", "")),
             peer=str(data.get("peer", "")),
@@ -55,13 +63,16 @@ class AdapterRequest:
 
 @dataclass(slots=True)
 class AdapterResponse:
+    """Result of a peer request, including elapsed time in milliseconds."""
+
     status: ErrorCode
     output: str = ""
     error_message: str | None = None
     peer: str = ""
     latency_ms: int | None = None
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, str | int | None]:
+        """Return the JSON fields sent to the OctoMesh caller."""
         return {
             "status": self.status.value,
             "output": self.output,
@@ -91,6 +102,7 @@ AUTH_ERROR_PATTERNS = (
 
 
 def classify_cli_failure(returncode: int, stderr: str, stdout: str = "") -> ErrorCode:
+    """Identify rate-limit and authentication messages in CLI output."""
     combined = f"{stderr}\n{stdout}".lower()
     if any(pat in combined for pat in RATE_LIMIT_PATTERNS):
         return ErrorCode.RATE_LIMITED
@@ -100,8 +112,11 @@ def classify_cli_failure(returncode: int, stderr: str, stdout: str = "") -> Erro
 
 
 class BaseAdapter(ABC):
+    """Interface implemented by each peer adapter."""
+
     name: str = "base"
 
     @abstractmethod
     def execute(self, req: AdapterRequest) -> AdapterResponse:
+        """Execute a peer request and return its result."""
         raise NotImplementedError

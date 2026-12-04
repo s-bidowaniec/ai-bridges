@@ -1,8 +1,4 @@
-"""Adapter tmux: peer jako żyjący agent w stałej sesji tmux (zamiast one-shot `-p`).
-
-Sesja `<session_prefix>-<peer>` przetrwa między wywołaniami `octo ask` — agent pamięta
-kontekst rozmowy. Bridge/adapter tylko: send-keys + capture-pane + wait_stable.
-"""
+"""Send requests to peers that retain context in persistent tmux sessions."""
 
 from __future__ import annotations
 
@@ -18,7 +14,7 @@ from .base import (
 from .context import build_effective_prompt
 from .tmux_session import TmuxError, TmuxSession, extract_new_output
 
-# Domyślne argumenty startowe per adapter (launch w interaktywnym CLI w tmux).
+# Default flags for peers started in interactive tmux sessions.
 DEFAULT_LAUNCH_ARGS: dict[str, list[str]] = {
     "vibe": ["--yolo"],
     "claude": [],
@@ -28,7 +24,7 @@ DEFAULT_LAUNCH_ARGS: dict[str, list[str]] = {
 
 
 class TmuxCliAdapter(BaseAdapter):
-    """Generyczny adapter tmux dla CLI agentów (vibe/codex/claude/agy)."""
+    """Run a supported peer CLI in a persistent tmux session."""
 
     name = "tmux"
 
@@ -36,6 +32,7 @@ class TmuxCliAdapter(BaseAdapter):
         self.name = adapter_name
 
     def execute(self, req: AdapterRequest) -> AdapterResponse:
+        """Send the prompt and classify the new output or session failure."""
         tmux_bin = req.tmux_bin or "tmux"
         if shutil.which(tmux_bin) is None:
             return AdapterResponse(
@@ -69,7 +66,7 @@ class TmuxCliAdapter(BaseAdapter):
                 peer=req.peer,
             )
 
-        if not sess.exists():
+        if final is None or not sess.exists():
             return AdapterResponse(
                 status=ErrorCode.EXEC_ERROR,
                 error_message=f"sesja tmux '{session_name}' zakończyła się podczas pracy agenta",
@@ -77,7 +74,6 @@ class TmuxCliAdapter(BaseAdapter):
             )
 
         output = extract_new_output(baseline, final)
-        # timeout: agent mielił do końca — zwróć co mamy, ale oznacz
         timed_out = final == baseline or not output
         if timed_out:
             return AdapterResponse(
@@ -88,8 +84,8 @@ class TmuxCliAdapter(BaseAdapter):
             )
 
         code = classify_cli_failure(0, "", output)
-        if code != ErrorCode.EXEC_ERROR and code != ErrorCode.OK:
-            # wzorce rate-limit/auth w odpowiedzi agenta → failover w mesh
+        if code not in {ErrorCode.EXEC_ERROR, ErrorCode.OK}:
+            # Rate-limit and authentication failures trigger failover.
             return AdapterResponse(
                 status=code,
                 output=output,

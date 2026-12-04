@@ -1,3 +1,5 @@
+"""Adapters for running OctoMesh peer requests."""
+
 from .base import AdapterRequest, AdapterResponse, BaseAdapter, ErrorCode
 
 __all__ = [

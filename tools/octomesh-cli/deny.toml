@@ -1,0 +1,37 @@
+# Policy for the bundled OctoMesh workspace.
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+ignore = [
+  { id = "RUSTSEC-2026-0543", reason = "Maintenance advisory. Replacing chrono requires verifying the public UTC timestamp types and persisted blackboard records. Tracked in ADR 0001, Stage A2b." },
+]
+
+[licenses]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "CC0-1.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Zlib",
+]
+exceptions = [
+  { name = "octo-cli", allow = ["GPL-3.0-only"] },
+  { name = "octo-core", allow = ["GPL-3.0-only"] },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

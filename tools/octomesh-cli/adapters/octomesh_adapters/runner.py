@@ -1,8 +1,11 @@
+"""Dispatch a request from stdin and write the response to stdout."""
+
 from __future__ import annotations
 
 import json
 import sys
 import time
+from collections.abc import Mapping
 
 from .agy import AgyAdapter
 from .base import AdapterRequest, AdapterResponse, BaseAdapter, ErrorCode
@@ -20,11 +23,12 @@ ADAPTER_REGISTRY: dict[str, type[BaseAdapter]] = {
     "agy": AgyAdapter,
 }
 
-# Adaptery, które potrafią pracować w trwałej sesji tmux (poza mockiem).
+# These adapters support persistent tmux sessions.
 TMUX_CAPABLE = {"vibe", "claude", "codex", "agy"}
 
 
-def dispatch(raw_payload: dict) -> AdapterResponse:
+def dispatch(raw_payload: Mapping[str, object]) -> AdapterResponse:
+    """Select the adapter and record the time taken to handle the request."""
     req = AdapterRequest.from_dict(raw_payload)
 
     start = time.monotonic()
@@ -47,6 +51,7 @@ def dispatch(raw_payload: dict) -> AdapterResponse:
 
 
 def main() -> None:
+    """Handle one JSON request from stdin and write one JSON response."""
     try:
         raw_stdin = sys.stdin.read()
         payload = json.loads(raw_stdin)

@@ -13,7 +13,7 @@ setup:
     uv sync --project {{adapters}} --locked
     uv run --locked repo-standard task versions
 
-check: conformance docs data secrets fmt-check lint typecheck test synapse
+check: conformance docs data secrets fmt-check lint typecheck audit-octomesh test synapse
 
 conformance:
     uv run --locked repo-standard check --root . --format json --baseline .standard/baseline.json
@@ -29,17 +29,19 @@ secrets:
     gitleaks git . --staged --redact --no-banner
 
 fmt-check:
-    uv run --locked ruff format --check tests/contract
+    uv run --locked ruff format --check tests/contract {{adapters}}
     cargo +stable fmt --manifest-path {{bridge}} --all -- --check
     cargo +stable fmt --manifest-path {{octomesh}} --all -- --check
 
 lint:
-    uv run --locked ruff check tests/contract
-    uv run --project {{adapters}} --locked ruff check {{adapters}}
+    uv run --locked ruff check tests/contract {{adapters}}
     cd bridges/vibe-matrix-rs && cargo +stable clippy --locked --workspace --all-targets -- -D warnings
 
 typecheck:
     uv run --locked mypy
+
+audit-octomesh:
+    cargo +stable deny --manifest-path {{octomesh}} --locked check
 
 test:
     uv run --locked pytest

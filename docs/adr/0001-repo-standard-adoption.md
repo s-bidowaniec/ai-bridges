@@ -37,12 +37,32 @@ Copier rc17 does not offer `GPL-3.0-only`, so `.copier-answers.yml` records
 repository-owned value and `LICENSE` across template updates. Align the
 Copier answer once the template supports `GPL-3.0-only`.
 
-## Stage A2
+## Stage A2a
+
+The bundled OctoMesh adapters use the rc17 Ruff policy and strict mypy.
+The existing quality gate runs these checks and audits the OctoMesh Cargo
+workspace with cargo-deny 0.20.2. The rc17 pin, cargo-deny 0.18.3, cannot
+read the live RustSec advisory database because it rejects CVSS 4.0
+scores. The OctoMesh audit uses the live database and its own policy.
+The policy recognizes the license of the two first-party crates and records
+the single chrono maintenance advisory while timestamp compatibility work is
+pending.
+
+To run the gate locally, install [cargo-deny 0.20.2](https://github.com/EmbarkStudios/cargo-deny/releases/tag/0.20.2)
+on PATH. Run `just audit-octomesh` for the Cargo dependency checks alone.
+
+## Stage A2b
 
 Resolve the root workspace requirement without breaking existing Cargo entry
-points. Coordinate the standard toolchain with the Matrix SDK's Rust 1.96
-minimum. Replace the CI drift exception with a managed workflow that retains
-Synapse E2EE and both Rust workspaces' coverage. Enable managed pre-commit hooks once their Cargo check can run at the root.
+points. The rc17 reusable Rust workflow installs Rust 1.88 without a toolchain
+input, and the Matrix SDK requires Rust 1.96. The reusable audit also needs a
+cargo-deny release that reads the current RustSec database. Resolve those
+template constraints before replacing the CI drift exception with a managed
+workflow that retains Synapse E2EE and both Rust workspaces' coverage. Enable
+managed pre-commit hooks once their Cargo check can run at the root.
+Replace OctoMesh's chrono dependency with a maintained alternative that can
+read existing blackboard timestamps and preserve the serialized timestamp
+format, then remove the chrono advisory allowance.
 Wire the full standard check
 graph, including dependency audits, packaging, strict Python diagnostics across
 the product code, and shell checks. Resolve new diagnostics or apply the
